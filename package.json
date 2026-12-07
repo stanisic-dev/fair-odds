@@ -1,0 +1,40 @@
+{
+  "name": "fair-odds",
+  "version": "0.1.0",
+  "description": "Remove the bookmaker margin, get fair probabilities and odds, find value bets and size stakes (Kelly). Zero runtime dependencies.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "fair-odds": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test \"dist-test/test/*.test.js\"",
+    "start": "node dist/cli.js"
+  },
+  "keywords": [
+    "odds",
+    "betting",
+    "vig",
+    "overround",
+    "margin",
+    "kelly",
+    "shin",
+    "probability",
+    "sports"
+  ],
+  "author": "Nikola Stani\u0161i\u0107",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  }
+}
