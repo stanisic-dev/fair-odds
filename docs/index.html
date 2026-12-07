@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fair-odds — remove the bookmaker margin</title>
+<meta name="description" content="Remove the bookmaker margin from a 1X2 market, compare four de-vig methods, find value and size the stake.">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa;
+    --accent: #0969da; --good: #1a7f37; --bad: #cf222e;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --soft: #151b23; --accent: #4493f8; --good: #3fb950; --bad: #f85149; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 20px 60px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 32px 0 10px; }
+  p.lead { color: var(--muted); margin: 0 0 28px; }
+  a { color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 110px repeat(3, 1fr); gap: 8px 10px; align-items: center; }
+  .grid .h { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  input, select { width: 100%; height: 38px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; font-variant-numeric: tabular-nums; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
+  .row label { flex: 1 1 160px; font-size: 13px; color: var(--muted); }
+  .row label > * { margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+  .good { color: var(--good); font-weight: 600; }
+  .bad { color: var(--bad); }
+  .box { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-top: 12px; }
+  .err { color: var(--bad); }
+  .scroll { overflow-x: auto; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 560px) { .grid { grid-template-columns: 70px repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>fair-odds</h1>
+  <p class="lead">Enter a 1X2 market from a sharp bookmaker to get fair probabilities, then the price another bookmaker offers to see whether it is worth a bet.
+  Everything runs in your browser using the same code as the <a href="https://github.com/stanisic-dev/fair-odds">library</a>.</p>
+
+  <div class="grid">
+    <span></span><span class="h">Home</span><span class="h">Draw</span><span class="h">Away</span>
+    <span>Reference</span>
+    <input id="r0" inputmode="decimal" value="1.95"><input id="r1" inputmode="decimal" value="3.60"><input id="r2" inputmode="decimal" value="4.20">
+    <span>Offered</span>
+    <input id="o0" inputmode="decimal" value="2.10"><input id="o1" inputmode="decimal" value="3.50"><input id="o2" inputmode="decimal" value="4.60">
+  </div>
+
+  <div class="row">
+    <label>Method
+      <select id="method">
+        <option value="shin">Shin</option>
+        <option value="power">Power</option>
+        <option value="multiplicative">Multiplicative</option>
+        <option value="additive">Additive</option>
+      </select>
+    </label>
+    <label>Kelly fraction <input id="kelly" inputmode="decimal" value="0.25"></label>
+    <label>Bankroll <input id="bank" inputmode="decimal" value="1000"></label>
+  </div>
+
+  <h2>Result</h2>
+  <div id="out"></div>
+
+  <h2>The four methods side by side</h2>
+  <div id="cmp" class="scroll"></div>
+
+  <div class="box">
+    <strong>How to read it.</strong> The reference market's margin is removed to get fair probabilities.
+    Expected value is <code>fair probability × offered odds − 1</code>. A positive number means the offered price is higher than fair.
+    The stake uses fractional Kelly. Fair probabilities are only as good as the reference market, so use a low-margin bookmaker.
+  </div>
+
+  <footer>Nikola Stanišić · <a href="https://github.com/stanisic-dev/fair-odds">source on GitHub</a> · MIT licence · not betting advice</footer>
+</main>
+
+<script type="module">
+  import { removeMargin, findValue, kellyStake, expectedValue } from "./lib/index.js";
+
+  const $ = (id) => document.getElementById(id);
+  const num = (id) => Number(String($(id).value).replace(",", "."));
+  const pct = (x) => (x * 100).toFixed(2) + " %";
+  const names = ["Home", "Draw", "Away"];
+
+  function render() {
+    try {
+      const ref = [0, 1, 2].map((i) => num("r" + i));
+      const off = [0, 1, 2].map((i) => num("o" + i));
+      const method = $("method").value;
+      const k = num("kelly");
+      const bank = num("bank");
+      const fair = removeMargin(ref, method);
+
+      let rows = "";
+      fair.probabilities.forEach((p, i) => {
+        const ev = expectedValue(off[i], p);
+        const stake = kellyStake(off[i], p, { fraction: k });
+        rows += `<tr><td>${names[i]}</td><td>${ref[i].toFixed(2)}</td><td>${pct(p)}</td><td>${fair.odds[i].toFixed(3)}</td>
+          <td>${off[i].toFixed(2)}</td><td class="${ev > 0 ? "good" : "bad"}">${ev > 0 ? "+" : ""}${pct(ev)}</td>
+          <td>${stake > 0 ? (stake * bank).toFixed(2) : "–"}</td></tr>`;
+      });
+      const best = findValue(off, fair.probabilities, { fraction: k })[0];
+      $("out").innerHTML = `<div class="scroll"><table>
+        <tr><th>Outcome</th><th>Reference</th><th>Fair prob.</th><th>Fair odds</th><th>Offered</th><th>EV</th><th>Stake</th></tr>${rows}</table></div>
+        <p>Reference margin: <strong>${pct(fair.margin)}</strong>${fair.parameter !== undefined ? ` · ${method === "shin" ? "insider share z" : "exponent k"} = ${fair.parameter.toFixed(4)}` : ""}.
+        ${best ? `Best value: <strong>${names[best.outcome]} at ${best.offeredOdds}</strong>, EV ${pct(best.expectedValue)}.` : "No value at the offered prices."}</p>`;
+
+      let cmp = `<table><tr><th>Method</th>${names.map((n) => `<th>${n}</th>`).join("")}</tr>`;
+      for (const m of ["multiplicative", "additive", "power", "shin"]) {
+        try {
+          const r = removeMargin(ref, m);
+          cmp += `<tr><td>${m}</td>${r.odds.map((o) => `<td>${o.toFixed(3)}</td>`).join("")}</tr>`;
+        } catch (e) {
+          cmp += `<tr><td>${m}</td><td colspan="3" class="err">${e.message}</td></tr>`;
+        }
+      }
+      $("cmp").innerHTML = cmp + "</table>";
+    } catch (e) {
+      $("out").innerHTML = `<p class="err">${e.message}</p>`;
+      $("cmp").innerHTML = "";
+    }
+  }
+
+  document.querySelectorAll("input, select").forEach((el) => el.addEventListener("input", render));
+  render();
+</script>
+</body>
+</html>

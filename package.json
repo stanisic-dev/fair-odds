@@ -15,7 +15,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.test.json --noEmit",
     "test": "tsc -p tsconfig.test.json && node --test \"dist-test/test/*.test.js\"",
-    "start": "node dist/cli.js"
+    "start": "node dist/cli.js",
+    "demo": "npm run build && mkdir -p docs/lib && cp dist/index.js dist/margin.js dist/markets.js dist/odds.js dist/value.js docs/lib/"
   },
   "keywords": [
     "odds",
@@ -36,5 +37,10 @@
   "devDependencies": {
     "typescript": "^5.6.0",
     "@types/node": "^22.0.0"
+  },
+  "homepage": "https://stanisic-dev.github.io/fair-odds/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stanisic-dev/fair-odds.git"
   }
 }
