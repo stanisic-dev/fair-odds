@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230969da%27/%3E%3Cpath d=%27M9 22l5-6 4 3 5-8%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 <title>fair-odds — remove the bookmaker margin</title>
 <meta name="description" content="Remove the bookmaker margin from a 1X2 market, compare four de-vig methods, find value and size the stake.">
 <style>
@@ -38,7 +39,7 @@
   .err { color: var(--bad); }
   .scroll { overflow-x: auto; }
   footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
-  @media (max-width: 560px) { .grid { grid-template-columns: 70px repeat(3, 1fr); } }
+  @media (max-width: 560px) { .grid { grid-template-columns: 70px repeat(3, 1fr); } #out th:nth-child(2), #out td:nth-child(2), #out th:nth-child(5), #out td:nth-child(5) { display: none; } #out th, #out td { padding-left: 5px; padding-right: 5px; font-size: 14px; } #out th { font-size: 11px; letter-spacing: 0; } }
 </style>
 </head>
 <body>
