@@ -1,11 +1,32 @@
+<!-- fair-odds · README styled per stanisic-dev README-STYLE.md -->
+<p align="center">
+  <a href="https://stanisic-dev.github.io/fair-odds/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/banner-dark.png">
+      <source media="(prefers-color-scheme: light)" srcset="docs/media/banner-light.png">
+      <img alt="fair-odds — Remove the margin. Find the fair price." src="docs/media/banner-dark.png" width="100%">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/stanisic-dev/fair-odds/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/stanisic-dev/fair-odds/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square"></a>
+  <a href="https://github.com/stanisic-dev/fair-odds/commits/main"><img alt="Version" src="https://img.shields.io/badge/version-0.1.0-ff8a3d?style=flat-square"></a>
+  <a href="https://github.com/stanisic-dev/fair-odds"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white"></a>
+  <a href="https://stanisic-dev.github.io/fair-odds/"><img alt="Live demo" src="https://img.shields.io/badge/demo-live-ff5a1f?style=flat-square&logo=googlechrome&logoColor=white"></a>
+</p>
+
 # fair-odds
 
-[![CI](https://github.com/stanisic-dev/fair-odds/actions/workflows/ci.yml/badge.svg)](https://github.com/stanisic-dev/fair-odds/actions/workflows/ci.yml)
+**Remove the margin. Find the fair price.**
 
 A small TypeScript library and CLI for working with bookmaker odds: remove the margin, get fair probabilities,
 compare prices across bookmakers, and decide whether an offered price is worth a bet.
 
-**Live demo:** https://stanisic-dev.github.io/fair-odds/
+<p align="center">
+  <a href="https://stanisic-dev.github.io/fair-odds/"><img alt="Open the live demo" src="https://img.shields.io/badge/%E2%96%B6%20%20Live%20demo-stanisic--dev.github.io%2Ffair--odds-ff5a1f?style=for-the-badge"></a>
+</p>
 
 ![demo](docs/demo.png)
 
@@ -110,11 +131,52 @@ test/            unit tests (node:test)
 docs/            the browser demo, served by GitHub Pages
 ```
 
+## Architecture
+
+```mermaid
+flowchart LR
+  O["Bookmaker odds<br/>one or several books"] --> M["margin.ts<br/>multiplicative · additive · power · Shin"]
+  M --> F["Fair probabilities"]
+  O --> K["markets.ts<br/>consensus · best prices · DNB / DC"]
+  K --> F
+  F --> V["value.ts<br/>EV · value search · Kelly"]
+  F --> C["closing-line value"]
+  V --> CLI["cli.ts / browser demo"]
+```
+
+
+## Tech stack
+
+- TypeScript 5 (strict), no runtime dependencies
+- Node.js 22/24, `node:test`
+- Docker multi-stage image (tests run in the build stage)
+- GitHub Actions CI + GitHub Pages demo
+
+
+## Testing
+
+18 `node:test` tests: every margin method (probabilities sum to 1, longshots take more margin under power and Shin), consensus and best prices, draw-no-bet and double chance, closing-line value and invalid input.
+
+```bash
+npm test
+```
+
 ## Limits
 
 Fair probabilities are only as good as the reference market; use a bookmaker with a low margin and high limits.
 Kelly assumes the probability is known, which it never is, so use a fraction of it. This is a pricing tool, not betting advice.
 
+## Contributing
+
+Issues and pull requests are welcome. Please keep changes small and run the tests before opening a PR; a bug report with a failing input is the most useful thing you can send me.
+
 ## License
 
 MIT
+
+---
+
+<p align="center">
+  <a href="https://github.com/stanisic-dev"><img alt="stanisic-dev" src="docs/media/banner-mark.svg" width="28" height="28"></a><br>
+  <sub>Part of the <a href="https://github.com/stanisic-dev"><b>stanisic-dev</b></a> portfolio · built by Stanišić in Belgrade · <a href="mailto:stanisic.dev@gmail.com">stanisic.dev@gmail.com</a></sub>
+</p>
