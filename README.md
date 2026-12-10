@@ -144,14 +144,12 @@ flowchart LR
   V --> CLI["cli.ts / browser demo"]
 ```
 
-
 ## Tech stack
 
 - TypeScript 5 (strict), no runtime dependencies
 - Node.js 22/24, `node:test`
 - Docker multi-stage image (tests run in the build stage)
 - GitHub Actions CI + GitHub Pages demo
-
 
 ## Testing
 
